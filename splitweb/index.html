@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro de Entrenamiento · vedeX</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      body {
+        background-color: #0f172a;
+        color: #f8fafc;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .card {
+        background-color: #ff6600;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 440px;
+        padding: 28px 24px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .header img {
+        max-width: 120px;
+        height: auto;
+        margin-bottom: 12px;
+      }
+
+      .header h1 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        background-color: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #f8fafc;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #f97316;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background-color: #ff0000;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+      }
+
+      button:hover {
+        background-color: #ea580c;
+      }
+
+      button:disabled {
+        background-color: #ff7b00;
+        cursor: not-allowed;
+      }
+
+      #estado {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.88rem;
+        min-height: 20px;
+      }
+
+      .ok {
+        color: #4ade80;
+      }
+      .err {
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="header">
+        <!-- Cambiá el src por el nombre exacto de tu logo en la carpeta de VS Code -->
+        <img src="Logo vedeX...png" alt="vedeX" />
+        <h1>Workout Registration</h1>
+      </div>
+      <form id="workoutForm">
+        <div class="row">
+          <div class="field">
+            <label for="split">Split</label>
+            <input type="text" id="split" placeholder="Ej: SS12 o 0" required />
+          </div>
+          <div class="field">
+            <label for="semana">Week</label>
+            <input type="text" id="semana" placeholder="Ej: 4 o 0" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rangoFechas">Date Range (MM/DD/YY-MM/DD/YY)</label>
+          <input
+            type="text"
+            id="rangoFechas"
+            placeholder="Ej: 12/21/26-12/25/26"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="tipoRutina">Split Type</label>
+          <select id="tipoRutina" required>
+            <option value="Upper Lower">Upper Lower</option>
+            <option value="Push Pull Leg">Push Pull Leg</option>
+            <option value="Full Body">Full Body</option>
+            <option value="0">0 (Semana de pausa)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="descripcion">Description</label>
+          <textarea
+            id="descripcion"
+            placeholder="Días entrenados, percances o 0 si fue pausa..."
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" id="btnEnviar">Save</button>
+        <div id="estado"></div>
+      </form>
+    </div>
+
+    <script>
+      // PEGÁ AQUÍ LA URL DE TU IMPLEMENTACIÓN DE APPS SCRIPT
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbyKVSzQku36q33ET8WC6NXDvyPTu88tyDee193g9aBDpdAOvqJY807LogI6hEcLy1I/exec";
+
+      const form = document.getElementById("workoutForm");
+      const btn = document.getElementById("btnEnviar");
+      const estado = document.getElementById("estado");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        btn.disabled = true;
+        btn.textContent = "Enviando...";
+        estado.textContent = "";
+        estado.className = "";
+
+        const payload = {
+          split: document.getElementById("split").value.trim(),
+          semana: document.getElementById("semana").value.trim(),
+          rangoFechas: document.getElementById("rangoFechas").value.trim(),
+          tipoRutina: document.getElementById("tipoRutina").value,
+          descripcion: document.getElementById("descripcion").value.trim(),
+        };
+
+        try {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors", // Evita bloqueos CORS desde archivo local en VS Code
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          estado.textContent = "Registro enviado al Sheet correctamente.";
+          estado.className = "ok";
+          form.reset();
+        } catch (err) {
+          estado.textContent =
+            "Error al enviar. Revisá la URL del script o tu conexión.";
+          estado.className = "err";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Guardar en Google Sheets";
+        }
+      });
+    </script>
+  </body>
+</html>
